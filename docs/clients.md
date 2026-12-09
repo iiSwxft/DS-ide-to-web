@@ -55,6 +55,21 @@ It starts the bridge app in the background by itself. You also need the browser 
 }
 ```
 
+**On Linux**, a graphical IDE may have a different `PATH` from your shell, especially if you installed Node through a version manager. If it reports that `npx` or `node` is missing, clone the repo and configure the client to run the bundled server directly. Use the absolute path from `command -v node` and the absolute path to `dist/ds-ide-to-web.mjs` in your checkout:
+
+```json
+{
+  "mcpServers": {
+    "deepseek": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/DS-ide-to-web/dist/ds-ide-to-web.mjs"]
+    }
+  }
+}
+```
+
+Run `git pull` in that checkout and restart the client to update this setup.
+
 ### Codex CLI (`~/.codex/config.toml`)
 
 ```toml

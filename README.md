@@ -21,18 +21,18 @@ A small local app plus a browser extension turn your DeepSeek web session into t
 
 ## Quick start
 
-You need Node.js 20 or newer, and Chrome, Edge, or Firefox 128+. There are two steps: install the browser extension, then add the MCP server to your AI tool. The bridge app starts by itself in the background, so there is nothing to run.
+The bridge runs on Linux and Windows. Install Node.js 20 or newer with npm (Node 22 or 24 recommended), and use Chrome, Edge, or Firefox 128+. Install the browser extension and add the MCP server to an AI tool on the same machine as your browser. The bridge app starts in the background.
 
 ### 1. Install the browser extension
 
 Take it from the [latest release](https://github.com/iiSwxft/DS-ide-to-web/releases/latest):
 
 - **Firefox:** open the signed `.xpi` in Firefox and accept it. It stays installed across restarts. Then open `about:addons`, select DeepSeek Bridge, and under *Permissions* allow access to `chat.deepseek.com`.
-- **Chrome or Edge:** unzip the release zip, open `chrome://extensions`, turn on *Developer mode*, choose *Load unpacked*, and select the unzipped folder (the one that contains `manifest.json`).
+- **Chrome or Edge:** unzip the release zip and open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on *Developer mode*, choose *Load unpacked*, and select the unzipped folder containing `manifest.json`.
 
 Then open https://chat.deepseek.com and sign in. If the tab was already open when you installed the extension, refresh it. A small status pill appears in the bottom right.
 
-To build the extension yourself instead: `npm install`, then `npm run build`, which writes `bridge/build/chrome` and `bridge/build/firefox`. Load those the same way (Firefox: *Load Temporary Add-on*, then pick `bridge/build/firefox/manifest.json`).
+To build the extension from a checkout, run `npm ci`, then `npm run build` from the repo root. Load `bridge/build/chrome` in Chrome or Edge. In Firefox, open `about:debugging#/runtime/this-firefox`, choose *Load Temporary Add-on*, then pick `bridge/build/firefox/manifest.json`.
 
 ### 2. Add the MCP server to your AI tool
 
