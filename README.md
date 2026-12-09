@@ -21,14 +21,14 @@ A small local app plus a browser extension turn your DeepSeek web session into t
 
 ## Quick start
 
-The bridge runs on Linux and Windows. Install Node.js 20 or newer with npm (Node 22 or 24 recommended), and use Chrome, Edge, or Firefox 128+. Install the browser extension and add the MCP server to an AI tool on the same machine as your browser. The bridge app starts in the background.
+Install the [browser extension](#1-install-the-browser-extension), then follow the [Windows](#windows-installation) or [Linux](#linux-installation) steps to add the MCP server. Run your browser and AI tool on the same machine.
 
 ### 1. Install the browser extension
 
 Take it from the [latest release](https://github.com/iiSwxft/DS-ide-to-web/releases/latest):
 
 - **Firefox:** open the signed `.xpi` in Firefox and accept it. It stays installed across restarts. Then open `about:addons`, select DeepSeek Bridge, and under *Permissions* allow access to `chat.deepseek.com`.
-- **Chrome or Edge:** unzip the release zip and open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on *Developer mode*, choose *Load unpacked*, and select the unzipped folder containing `manifest.json`.
+- **Chrome or Edge:** extract the release ZIP into a folder you plan to keep, such as `%USERPROFILE%\deepseek-bridge` on Windows or `~/deepseek-bridge` on Linux. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on *Developer mode*, choose *Load unpacked*, and select the extracted folder containing `manifest.json`.
 
 Then open https://chat.deepseek.com and sign in. If the tab was already open when you installed the extension, refresh it. A small status pill appears in the bottom right.
 
@@ -36,7 +36,55 @@ To build the extension from a checkout, run `npm ci`, then `npm run build` from 
 
 ### 2. Add the MCP server to your AI tool
 
-Use this one command or config entry. The first run downloads the project from GitHub, so it takes a moment.
+Install Node.js 20 or newer with npm (Node 22 or 24 recommended). The first `npx` run downloads the MCP server from GitHub.
+
+#### Windows installation
+
+Open PowerShell and check that Node and the bridge are available:
+
+```powershell
+node --version
+npx.cmd -y github:iiSwxft/DS-ide-to-web --version
+```
+
+For an MCP client that uses `mcpServers` JSON, add this entry to its configuration. `cmd.exe` launches the Windows `npx` command:
+
+```json
+{
+  "mcpServers": {
+    "deepseek": {
+      "command": "cmd.exe",
+      "args": ["/c", "npx", "-y", "github:iiSwxft/DS-ide-to-web"]
+    }
+  }
+}
+```
+
+#### Linux installation
+
+Open a terminal and check that Node and the bridge are available:
+
+```bash
+node --version
+npx -y github:iiSwxft/DS-ide-to-web --version
+```
+
+For an MCP client that uses `mcpServers` JSON, add this entry to its configuration:
+
+```json
+{
+  "mcpServers": {
+    "deepseek": {
+      "command": "npx",
+      "args": ["-y", "github:iiSwxft/DS-ide-to-web"]
+    }
+  }
+}
+```
+
+If `npx` works in your terminal but your graphical IDE reports it missing, use the [absolute Node path setup](docs/clients.md#json-entry-claude-desktop-cursor-windsurf-cline-gemini-cli).
+
+#### Client-specific installation
 
 **Claude Code:**
 
@@ -51,26 +99,15 @@ claude mcp add deepseek -- npx -y github:iiSwxft/DS-ide-to-web
 /plugin install deepseek-bridge@ds-ide-to-web
 ```
 
-**Any other MCP client** (Claude Desktop, Cursor, Cline, Continue, and so on), in its MCP servers config:
-
-```json
-{
-  "mcpServers": {
-    "deepseek": {
-      "command": "npx",
-      "args": ["-y", "github:iiSwxft/DS-ide-to-web"]
-    }
-  }
-}
-```
-
 **Codex CLI, Cursor, Windsurf, VS Code, Cline, Continue, Zed, Gemini CLI, opencode, Goose, Amp, and others:** see [docs/clients.md](docs/clients.md) for the exact config for each. It works with any tool that runs a local MCP server. Hosted agents that run in the cloud (Devin, Codex cloud, the Copilot coding agent, the web chat apps) cannot reach it, because the bridge talks to your own browser, and that page explains why.
 
-Start a new chat in your AI tool and ask it to call `deepseek_status`. When it reports `"extensionConnected": true` and `"loggedIn": true`, you are done. The extension and the app share a preset key, `deepseek-bridge`, so there is nothing to configure.
+### 3. Verify the connection
+
+Restart the AI tool, start a new chat, and ask it to call `deepseek_status`. Look for `"extensionConnected": true` and `"loggedIn": true`. The extension and the app use `deepseek-bridge` as the default key.
 
 ### How the app starts
 
-When your AI tool launches the MCP server, it checks whether the bridge app is already running. If not, it starts one as a background process that keeps running after that AI chat closes, so every chat shares the same bridge and the same browser link. Its log is `~/.ds-ide-to-web/daemon.log`. Stop it with `npx -y github:iiSwxft/DS-ide-to-web stop`.
+When your AI tool launches the MCP server, it starts the bridge app in the background if needed. The app keeps running after the AI chat closes so multiple chats can share the browser link. The default log is `%USERPROFILE%\.ds-ide-to-web\daemon.log` on Windows and `~/.ds-ide-to-web/daemon.log` on Linux. Stop it with the same `npx.cmd` or `npx` command from your platform's steps, replacing `--version` with `stop`.
 
 ### Updating
 
@@ -83,18 +120,20 @@ Check which version is running with `npx -y github:iiSwxft/DS-ide-to-web --versi
 
 ### Only want the OpenAI-compatible API?
 
-You can run the bridge app yourself, without MCP, from a clone of this repository:
+To run the bridge without an MCP client, start it in a terminal and leave that terminal open. This is also useful if the browser popup says it cannot reach `127.0.0.1:8787`.
 
-```bash
-npm install
-npm start
-```
+- **Windows PowerShell** — `npx.cmd -y github:iiSwxft/DS-ide-to-web daemon`
+- **Linux** — `npx -y github:iiSwxft/DS-ide-to-web daemon`
+
+From a source checkout, you can also run `npm ci` and `npm start`.
 
 Then point any OpenAI client at `http://127.0.0.1:8787/v1` with the API key `deepseek-bridge`. To check the connection:
 
 ```bash
 curl -H "Authorization: Bearer deepseek-bridge" http://127.0.0.1:8787/api/status
 ```
+
+In Windows PowerShell, use `curl.exe` in place of `curl`.
 
 ## For AI assistants: setting this up and using it
 
